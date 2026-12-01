@@ -7,6 +7,7 @@
   <a href="https://github.com/TandemVector-Labs/.github/blob/main/PROJECT_CATALOG.md"><strong>Project directory</strong></a> &nbsp;·&nbsp;
   <a href="https://github.com/TandemVector-Labs/.github/blob/main/CONTRIBUTING.md">Contribute</a> &nbsp;·&nbsp;
   <a href="https://github.com/TandemVector-Labs/.github/blob/main/GOVERNANCE.md">Governance</a> &nbsp;·&nbsp;
+  <a href="https://github.com/TandemVector-Labs/.github/blob/main/LOCAL_CI_POLICY.md">Local CI</a> &nbsp;·&nbsp;
   <a href="https://github.com/TandemVector-Labs/.github/blob/main/SECURITY.md">Security</a> &nbsp;·&nbsp;
   <a href="https://github.com/TandemVector-Labs/.github/blob/main/SUPPORT.md">Support</a>
 </p>

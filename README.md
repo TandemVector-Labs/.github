@@ -9,6 +9,7 @@ This repository powers the [TandemVector Labs organization profile](profile/READ
 - [Shared development home](COLLABORATION_HOME.md) — two-owner collaboration, designated project issue/PR locations, and separate release authority
 - [Fork synchronization control](FORK_SYNC_CONTROL.md) — exact source/fork commit audit, drift classification and non-force reconciliation gates
 - [Governance](GOVERNANCE.md) — joint stewardship, evidence-based decisions and preservation of upstream authority
+- [Local CI and technical review policy](LOCAL_CI_POLICY.md) — owner-host verification, isolation and independent approval boundaries
 - [Security](SECURITY.md) — private vulnerability reporting and responsible disclosure
 - [Contributing](CONTRIBUTING.md) — reproducible bug reports and PRs
 - [Code of Conduct](CODE_OF_CONDUCT.md) — respectful technical collaboration
