@@ -18,7 +18,7 @@ Never claim stable release status based solely on a successful build, GitHub wor
 
 - Preserve visibility boundaries: **private must remain private**; verify actual audience before any transfer or copy.
 - Keep two-person owner recovery viable; require owners to enable 2FA before enforcing organization-wide 2FA, to prevent involuntary access lockout.
-- Prefer reviewable PRs, appropriately scoped permissions, verified status checks, secret scanning and documented rollback.
+- Prefer reviewable PRs, appropriately scoped permissions, verified status checks, secret scanning and documented rollback. Follow the [local CI and technical review policy](LOCAL_CI_POLICY.md) for owner-host verification and the distinction between technical QA and independent human approval.
 - Never silently rewrite provenance, force-push, disable security controls or automatically promote candidate builds.
 - Route new issues to the project-specific accepted tracker; existing organization issue intake for the six first-party forks remains available for shared coordination, with links to the canonical personal source issue or PR where applicable. Do not duplicate or silently move issue history.
 
