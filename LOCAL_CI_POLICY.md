@@ -83,8 +83,10 @@ checkout; inspect it before optionally using the existing advisory status
 process above. A nonzero exit is not PASS. Use a regular checkout with exact
 verifier bytes (no CRLF rewriting); do not change another developer's worktree
 to satisfy the clean-check requirement. The explicit trust flag is an operator
-assertion, not a sandbox or proof of trust. This helper is not a PR admission,
-human approval, signing, or release gate.
+assertion, not a sandbox or proof of trust. Read-only Git inventory calls ignore
+system/global Git configuration and explicitly disable core.fsmonitor, so a
+local fsmonitor command is not executed during snapshot checks. This helper is
+not a PR admission, human approval, signing, or release gate.
 
 ## If a GitHub-connected private runner becomes necessary
 

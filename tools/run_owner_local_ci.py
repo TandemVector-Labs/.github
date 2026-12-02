@@ -37,6 +37,9 @@ def child_env():
     env = {k: v for k, v in os.environ.items() if k.upper() in names}
     env["GIT_OPTIONAL_LOCKS"] = "0"
     env["GIT_TERMINAL_PROMPT"] = "0"
+    # Ignore machine/user Git config and disable repository fsmonitor commands.
+    env["GIT_CONFIG_NOSYSTEM"] = "1"
+    env["GIT_CONFIG_GLOBAL"] = os.devnull
     return env
 
 
@@ -46,7 +49,7 @@ def run(argv, root, timeout=TIMEOUT):
 
 
 def git(root, *args):
-    p = run(["git", *args], root, 30)
+    p = run(["git", "-c", "core.fsmonitor=false", *args], root, 30)
     require(p.returncode == 0, "GIT_COMMAND_FAILED")
     return p.stdout
 
@@ -181,6 +184,34 @@ class Contracts(unittest.TestCase):
                                      "OPENAI_API_KEY":"synthetic", "GIT_DIR":"synthetic"}):
             self.assertTrue(all(k not in child_env() for k in
                 ("GH_TOKEN", "GITHUB_TOKEN", "OPENAI_API_KEY", "GIT_DIR")))
+
+    def test_git_config_isolation(self):
+        from unittest.mock import patch
+        with patch.dict(os.environ, {
+            "GIT_CONFIG_GLOBAL": "/tmp/untrusted.gitconfig",
+            "GIT_CONFIG_NOSYSTEM": "0",
+            "GIT_CONFIG_COUNT": "1",
+            "GIT_CONFIG_KEY_0": "core.fsmonitor",
+            "GIT_CONFIG_VALUE_0": "untrusted",
+        }):
+            env = child_env()
+        self.assertEqual(env["GIT_CONFIG_GLOBAL"], os.devnull)
+        self.assertEqual(env["GIT_CONFIG_NOSYSTEM"], "1")
+        self.assertNotIn("GIT_CONFIG_COUNT", env)
+        self.assertNotIn("GIT_CONFIG_KEY_0", env)
+        self.assertNotIn("GIT_CONFIG_VALUE_0", env)
+
+    def test_git_commands_disable_fsmonitor(self):
+        from unittest.mock import patch
+        completed = subprocess.CompletedProcess(
+            args=["git"], returncode=0, stdout=b"git version fixture", stderr=b""
+        )
+        with patch(__name__ + ".run", return_value=completed) as mocked:
+            git(ROOT, "--version")
+        self.assertEqual(
+            mocked.call_args.args[0][:3],
+            ["git", "-c", "core.fsmonitor=false"],
+        )
 
     def test_explicit_trust_required(self):
         a = argparse.Namespace(head="a"*40, owner_trusted_source=False)
