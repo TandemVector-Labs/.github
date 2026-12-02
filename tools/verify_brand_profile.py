@@ -107,14 +107,24 @@ def require(condition: bool, message: str) -> None:
         raise AuditError(message)
 
 
+PROFILE_DOC_PREFIX = "https://github.com/TandemVector-Labs/.github/blob/main/"
+PROFILE_NAV_FILES = (
+    "PROJECT_CATALOG.md", "CONTRIBUTING.md", "GOVERNANCE.md",
+    "LOCAL_CI_POLICY.md", "SECURITY.md", "SUPPORT.md",
+)
+
+
 class HTMLImages(html.parser.HTMLParser):
     def __init__(self) -> None:
         super().__init__()
         self.images: list[dict[str, str]] = []
+        self.anchors: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag == "img":
             self.images.append({k: v or "" for k, v in attrs})
+        elif tag == "a":
+            self.anchors.append(dict(attrs).get("href") or "")
 
 
 def relative_file(from_doc: Path, path: str, root: Path) -> Path:
@@ -129,6 +139,13 @@ def relative_file(from_doc: Path, path: str, root: Path) -> Path:
     require(full.is_relative_to(root.resolve()), "LINK_ESCAPES_REPOSITORY")
     require(full.exists(), "MISSING_LOCAL_TARGET:" + path)
     return full
+
+
+def profile_navigation_valid(anchors: list[str], root: Path) -> bool:
+    expected = [PROFILE_DOC_PREFIX + name for name in PROFILE_NAV_FILES]
+    return anchors == expected and all(
+        (root / name).is_file() for name in PROFILE_NAV_FILES
+    )
 
 
 def png_size(data: bytes, max_bytes: int = 1_000_000) -> tuple[int, int]:
@@ -266,6 +283,7 @@ def audit(root: Path = ROOT) -> dict[str, object]:
 
     parser = HTMLImages()
     parser.feed(profile_text)
+    require(profile_navigation_valid(parser.anchors, root), "PROFILE_NAVIGATION_TARGETS")
     require(len(parser.images) >= 3, "PROFILE_HTML_IMAGES_MISSING")
     sources: list[str] = []
     for img in parser.images:
@@ -334,6 +352,7 @@ def audit(root: Path = ROOT) -> dict[str, object]:
         "avatar_pngs": 1,
         "svg_files": 2,
         "featured_cards": len(featured),
+        "verified_primary_navigation_links": len(parser.anchors),
         "owner_avatar_links": 2,
         "only_local_artwork_and_public_owner_avatars": True,
     }
@@ -436,7 +455,19 @@ def self_test() -> None:
         "[Code](https://github.com/GOD13emad/AppearanceStudio-Core)",
         "[Code](https://github.com/TandemVector-Labs/AppearanceStudio-Core)", 1)),
         "TEST_PERSONAL_APPEARANCE_SOURCE_MISMATCH_NOT_REJECTED")
-    print(json.dumps({"selftest": "PASS", "cases": 24}, sort_keys=True))
+    nav = HTMLImages()
+    nav.feed((ROOT / "profile/README.md").read_text(encoding="utf-8"))
+    require(profile_navigation_valid(nav.anchors, ROOT), "TEST_VALID_PROFILE_NAVIGATION")
+    require(not profile_navigation_valid(nav.anchors[:-1], ROOT), "TEST_MISSING_NAVIGATION")
+    require(not profile_navigation_valid([nav.anchors[0]] + nav.anchors[:-1], ROOT), "TEST_DUPLICATE_NAVIGATION")
+    altered = list(nav.anchors)
+    altered[0] = PROFILE_DOC_PREFIX + "MISSING.md"
+    require(not profile_navigation_valid(altered, ROOT), "TEST_STALE_NAVIGATION_TARGET")
+    altered[0] = "https://example.invalid/PROJECT_CATALOG.md"
+    require(not profile_navigation_valid(altered, ROOT), "TEST_EXTERNAL_NAVIGATION_TARGET")
+    with tempfile.TemporaryDirectory() as temp:
+        require(not profile_navigation_valid(nav.anchors, Path(temp)), "TEST_MISSING_NAVIGATION_FILE")
+    print(json.dumps({"selftest": "PASS", "cases": 30}, sort_keys=True))
 
 
 if __name__ == "__main__":
