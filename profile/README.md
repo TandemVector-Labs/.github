@@ -40,6 +40,8 @@ TandemVector Labs is a **jointly operated technical collective**, not the person
 
 *An organization fork is a collaboration location, not automatically the original source or the official release channel.*
 
+**Developer verification:** use the [local CI guide](https://github.com/TandemVector-Labs/.github/blob/main/LOCAL_CI_POLICY.md) for owner-host checks and the [shared development home](https://github.com/TandemVector-Labs/.github/blob/main/COLLABORATION_HOME.md) for reviewed contributions. A passing source check is not release acceptance.
+
 ### Areas of work
 
 | Developer tooling | Desktop experiences | Connectivity and research |
