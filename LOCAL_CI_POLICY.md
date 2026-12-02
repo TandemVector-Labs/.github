@@ -58,6 +58,36 @@ Do not infer Windows, Linux, physical GPU or clean-install coverage from a
 different host. Never run a live hardware/firmware change as a side effect of
 local source CI.
 
+
+### Reproducible organization profile QA
+
+For an explicitly owner-trusted, committed checkout of this repository, use the
+fixed offline verifier in `tools/run_owner_local_ci.py`. It does not fetch code,
+publish status, install a runner, or execute arbitrary PR-provided commands.
+Run its offline contract tests first:
+
+```text
+python -I tools/run_owner_local_ci.py --self-test
+```
+
+Use the reviewed exact commit and independently known expected inventory (not
+counts chosen merely to make a run pass):
+
+```text
+python -I tools/run_owner_local_ci.py --head COMMIT_SHA --owner-trusted-source --brand-cases N --cooperative-cases N --markdown-files N --relative-links N
+```
+
+The command emits a JSON receipt with exact source tree/verifier blobs, runtime,
+per-step exit codes, test inventories and output digests. Save it outside the
+checkout; inspect it before optionally using the existing advisory status
+process above. A nonzero exit is not PASS. Use a regular checkout with exact
+verifier bytes (no CRLF rewriting); do not change another developer's worktree
+to satisfy the clean-check requirement. The explicit trust flag is an operator
+assertion, not a sandbox or proof of trust. Read-only Git inventory calls ignore
+system/global Git configuration and explicitly disable core.fsmonitor, so a
+local fsmonitor command is not executed during snapshot checks. This helper is
+not a PR admission, human approval, signing, or release gate.
+
 ## If a GitHub-connected private runner becomes necessary
 
 Create a separate **disposable, isolated** VM/container/runner with minimal
