@@ -14,6 +14,25 @@
 - **Portfolio governance:** 19 live organization repositories, 12 public protected main and 7 private without enforced branch protection under the last verified entitlement configuration. Do not weaken protections or count source CI, GitHub account reviews, owner OS consent, actual installation and public Stable as interchangeable acceptances. Existing control [Issue #1](https://github.com/TandemVector-Labs/.github/issues/1) and [Notion HQ](https://app.notion.com/p/400d5b4a86f6810da4dfd096c75bdce5) are management/evidence surfaces, not alternative Brain files.
 <!-- /GH_PORTFOLIO_POSTMERGE_BROWSER_20261212 -->
 
+<!-- ECO_AI_ARCH_AUDIT_20261212 -->
+## Cross-product AI capability boundaries — architectural audit (proposal only)
+
+**Status:** `AUDIT_RECORDED / ECO-01_PARTIAL / ECO-02_DESIGN_ONLY / PROPOSED / NOT_ADOPTED / NO_PROMOTE`. This is a public-safe pointer to the already recorded source-specific [Notion Executive HQ](https://app.notion.com/p/400d5b4a86f6810da4dfd096c75bdce5) audit `ECO_AI_ARCH_AUDIT_20261212`, not an approved shared AI architecture, implementation, release permission or additional Commander cutover gate.
+
+**Preserved, independently established product boundaries:**
+- [Commander architecture](https://github.com/GOD13emad/ChatGPTRemoteCommander/blob/main/docs/COMMANDER_ARCHITECTURE.md): one Commander Core, operation router, workflow/journal and actual owner-bound native authorization **for Commander-owned effects**. No AI provider or model text can grant shell/file/GUI access.
+- [Agent Extensions public contract](https://github.com/GOD13emad/ChatGPTRemoteCommander/blob/main/docs/AGENT_EXTENSIONS.md): specialty Agent/Skill metadata and domain validation remain in their own products; extension manifests cannot mint execution authority.
+- [Public project directory](PROJECT_CATALOG.md) and [organization governance](GOVERNANCE.md): independent product sources, release gates and rights; a fork does not transfer ownership and public inventory does not enumerate private/staging products.
+- Model families, inference engines, provider APIs, RAG, agent planning, operational workflows, scientific solvers and resource optimization have **distinct responsibility and acceptance domains**. An inference request queue is not a second Commander project scheduler; retrieved context is not authoritative Project Brain state.
+
+**Architectural candidate (not accepted):** a versioned, independently accessible inference capability interface, with bounded model discovery, inference, optional retrieval, resource telemetry and provenance. Each consuming product retains its own operation authority, DoD and release cycle. `ECO-01` source ownership is partially evidenced; `ECO-02` provider/identity/resource/evidence contracts are DESIGN_ONLY. No model benchmark, integration, native authorization or release has been passed.
+
+**Next evidence gate:** reconcile exact canonical product Brains and approved integration owners, then test scoped versioned interface behaviors, negative cross-project leakage, revoked permissions, resource contention and native product rollback where applicable. Neither candidate gate replaces RC012 G01/J01, signed Worker or native cutover validation.
+
+**Public disclosure boundary:** Owner-supplied private project-roadmap details, unpublished artifact fingerprints, source filenames and host inventories are retained only within their authorized project records, not reproduced in the **current** public portfolio diff. Earlier pushed branch revisions are historical Git objects and are not claimed erased.
+<!-- /ECO_AI_ARCH_AUDIT_20261212 -->
+
+
 
 <!-- GH_PORTFOLIO_BRAIN_LOSSLESS_MIGRATION_CANDIDATE_20261209 -->
 ## Origin preservation contract
