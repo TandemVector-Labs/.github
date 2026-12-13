@@ -30,7 +30,7 @@ A simple **manually invoked or repository-local pre-push** verifier can
 run entirely on that computer. Keep its current process unprivileged,
 without administrator elevation, and preserve other active services.
 
-Before a PASS:
+Only when claiming a local QA PASS for the selected scope (not as a prerequisite to every ordinary source edit):
 1. Record the exact repository, commit SHA, tested base/head SHAs if a PR,
    verifier revision, operating system, Python/runtime versions and scoped
    expected test inventory. Confirm the worktree/index are clean when the
@@ -114,8 +114,7 @@ An AI agent may perform source, diff, test and policy checks using either
 authorized GitHub identity and publish **COMMENT** reviews with exact-SHA
 evidence and explicit AI-assistance disclosure. If one operator controls
 both account sessions, those reviews are not two independent human
-judgments. Retain `REVIEW_REQUIRED` and the real protected-branch
-approval gate until an eligible human reviewer acts.
+judgments. Do **not** treat AI-assisted reviews from two account sessions as independent human signoff. For routine owner-authorized source changes, human review is advisory unless an actually enforced GitHub rule or a specific sensitive stakeholder/release decision requires it. Set `REVIEW_REQUIRED` only for those real requirements; do not add a generic human-review gate to ordinary work. Preserve any actual server-enforced protection and all necessary security, provenance and owner-consent boundaries.
 
 This policy is a separate acceptance boundary from
 [existing GitHub development routing](COLLABORATION_HOME.md), source
