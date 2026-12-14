@@ -1,0 +1,3 @@
+# Preserve the mixed-line-ending historical Brain as byte-exact Git evidence.
+# Do not let Windows core.autocrlf rewrite its embedded immutable R0 block.
+PROJECT_BRAIN.md -text
