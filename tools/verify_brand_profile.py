@@ -11,6 +11,8 @@ import argparse
 import html.parser
 import hashlib
 import json
+import os
+import subprocess
 from pathlib import Path, PureWindowsPath
 import re
 import struct
@@ -105,6 +107,28 @@ class AuditError(Exception):
 def require(condition: bool, message: str) -> None:
     if not condition:
         raise AuditError(message)
+
+def tracked_markdown_docs(root: Path) -> list[Path]:
+    """Audit only versioned Markdown, not local ignored worktrees or QA evidence."""
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
+    env.update({"GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
+                "GIT_OPTIONAL_LOCKS": "0", "GIT_TERMINAL_PROMPT": "0"})
+    try:
+        result = subprocess.run(
+            ["git", "-c", "core.fsmonitor=false", "ls-files", "--cached", "-z",
+             "--", "*.md"], cwd=root, env=env, capture_output=True,
+            check=False, timeout=15)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise AuditError("TRACKED_MARKDOWN_QUERY_FAILED") from exc
+    require(result.returncode == 0 and len(result.stdout) <= 131072 and
+            result.stdout.endswith(b"\x00"), "TRACKED_MARKDOWN_QUERY_FAILED")
+    paths = [root / os.fsdecode(name) for name in result.stdout.split(b"\x00") if name]
+    require(len(paths) == len(set(paths)), "DUPLICATE_TRACKED_MARKDOWN")
+    canonical = root.resolve()
+    for doc in paths:
+        require(doc.is_file() and not doc.is_symlink() and
+                doc.resolve().is_relative_to(canonical), "TRACKED_MARKDOWN_NOT_REGULAR")
+    return paths
 
 
 PROFILE_DOC_PREFIX = "https://github.com/TandemVector-Labs/.github/blob/main/"
@@ -331,9 +355,7 @@ def audit(root: Path = ROOT) -> dict[str, object]:
     require(len(feature_images) == 4, "FEATURED_IMAGE_REPEATED")
 
     checked, excluded, markdown_count = 0, 0, 0
-    for doc in root.rglob("*.md"):
-        if ".git" in doc.parts:
-            continue
+    for doc in tracked_markdown_docs(root):
         markdown_count += 1
         for link in iter_links(doc.read_text(encoding="utf-8")):
             if link.startswith(("https://", "http://", "#", "mailto:")):
@@ -413,6 +435,27 @@ def self_test() -> None:
                 raise AssertionError("UNSAFE_LINK_NOT_REJECTED")
             except AuditError:
                 pass
+    # A machine-local ignored Markdown file must not poison accepted Git source QA.
+    with tempfile.TemporaryDirectory() as temp:
+        from unittest.mock import patch
+        base = Path(temp)
+        (base / "tracked.md").write_text("ok", encoding="utf-8")
+        (base / "ignored.md").write_text("[broken](missing.md)", encoding="utf-8")
+        fixture = subprocess.CompletedProcess(
+            args=["git"], returncode=0, stdout=b"tracked.md\x00", stderr=b"")
+        with patch("subprocess.run", return_value=fixture):
+            require(tracked_markdown_docs(base) == [base / "tracked.md"],
+                    "TEST_IGNORED_MARKDOWN_EXCLUDED")
+        (base / "tracked.md").unlink()
+        with patch("subprocess.run", return_value=fixture):
+            try:
+                tracked_markdown_docs(base)
+            except AuditError as exc:
+                require(str(exc) == "TRACKED_MARKDOWN_NOT_REGULAR",
+                        "TEST_MISSING_TRACKED_MARKDOWN_REASON")
+            else:
+                raise AssertionError("TEST_MISSING_TRACKED_MARKDOWN_NOT_REJECTED")
+
     mixed_case = [
         PureWindowsPath("remote-commander-browser.png"),
         PureWindowsPath("TaskbarMonitorEnhanced.png"),
@@ -467,7 +510,7 @@ def self_test() -> None:
     require(not profile_navigation_valid(altered, ROOT), "TEST_EXTERNAL_NAVIGATION_TARGET")
     with tempfile.TemporaryDirectory() as temp:
         require(not profile_navigation_valid(nav.anchors, Path(temp)), "TEST_MISSING_NAVIGATION_FILE")
-    print(json.dumps({"selftest": "PASS", "cases": 30}, sort_keys=True))
+    print(json.dumps({"selftest": "PASS", "cases": 32}, sort_keys=True))
 
 
 if __name__ == "__main__":
