@@ -77,6 +77,21 @@ counts chosen merely to make a run pass):
 python -I tools/run_owner_local_ci.py --head COMMIT_SHA --owner-trusted-source --brand-cases N --cooperative-cases N --markdown-files N --relative-links N
 ```
 
+**Windows Python launcher fallback (no installation required):** If `python` invokes
+the Microsoft Store execution alias but a Python interpreter is already installed,
+use the installed `py` launcher and explicitly select an existing 3.x runtime:
+
+```text
+py -0p
+py -3.13 -I tools/run_owner_local_ci.py --self-test
+py -3.13 -I tools/run_owner_local_ci.py --head COMMIT_SHA --owner-trusted-source --brand-cases N --cooperative-cases N --markdown-files N --relative-links N
+```
+
+Here `3.13` is an example: use an installed compatible version displayed by
+`py -0p`. If the launcher is unavailable, invoke the installed interpreter by its
+absolute path. Preserve the exact commit, source trust, inventory and clean-tree
+checks; this fallback does not authorize software installation or any review bypass.
+
 The command emits a JSON receipt with exact source tree/verifier blobs, runtime,
 per-step exit codes, test inventories and output digests. Save it outside the
 checkout; inspect it before optionally using the existing advisory status
